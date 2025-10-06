@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Share Your Location</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: #333;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 500px;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        h1 {
+            color: #2575fc;
+            margin-bottom: 15px;
+            font-size: 28px;
+        }
+        
+        .hosting-badge {
+            background: linear-gradient(45deg, #000000, #2d2d2d);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+            margin-bottom: 20px;
+        }
+        
+        p {
+            color: #666;
+            margin-bottom: 25px;
+            line-height: 1.6;
+        }
+        
+        .btn {
+            background: linear-gradient(to right, #6a11cb, #2575fc);
+            color: white;
+            border: none;
+            padding: 16px 32px;
+            font-size: 18px;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(106, 17, 203, 0.3);
+            margin: 20px 0;
+            width: 100%;
+            max-width: 300px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 7px 20px rgba(106, 17, 203, 0.4);
+        }
+        
+        .btn:active {
+            transform: translateY(1px);
+        }
+        
+        .btn:disabled {
+            background: #cccccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .location-info {
+            background-color: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 25px;
+            text-align: left;
+            display: none;
+        }
+        
+        .location-info h2 {
+            color: #2575fc;
+            margin-bottom: 15px;
+            font-size: 20px;
+            text-align: center;
+        }
+        
+        .coordinates {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .coordinate-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #eaeaea;
+        }
+        
+        .coordinate-label {
+            font-weight: 600;
+            color: #555;
+        }
+        
+        .coordinate-value {
+            font-family: monospace;
+            background-color: #e9ecef;
+            padding: 4px 8px;
+            border-radius: 4px;
+            color: #495057;
+        }
+        
+        .status {
+            margin: 15px 0;
+            padding: 12px;
+            border-radius: 8px;
+            font-weight: 500;
+            text-align: center;
+        }
+        
+        .status.error {
+            background-color: #ffe6e6;
+            color: #d63031;
+            border-left: 4px solid #d63031;
+        }
+        
+        .status.success {
+            background-color: #e6f7e6;
+            color: #00b894;
+            border-left: 4px solid #00b894;
+        }
+        
+        .status.info {
+            background-color: #e6f2ff;
+            color: #2575fc;
+            border-left: 4px solid #2575fc;
+        }
+        
+        .privacy-note {
+            font-size: 14px;
+            color: #888;
+            margin-top: 20px;
+            padding: 10px;
+            background-color: #f0f8ff;
+            border-radius: 8px;
+            border-left: 4px solid #2575fc;
+        }
+        
+        .map-link {
+            display: inline-block;
+            margin-top: 15px;
+            color: #2575fc;
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.2s;
+            margin-right: 15px;
+            text-align: center;
+            width: 100%;
+            padding: 10px;
+            background: #e6f2ff;
+            border-radius: 8px;
+        }
+        
+        .map-link:hover {
+            color: #6a11cb;
+            text-decoration: underline;
+            background: #d6e8ff;
+        }
+        
+        .loader {
+            display: none;
+            width: 40px;
+            height: 40px;
+            margin: 20px auto;
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #2575fc;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .success-check {
+            display: none;
+            width: 60px;
+            height: 60px;
+            margin: 20px auto;
+            border-radius: 50%;
+            background: #00b894;
+            color: white;
+            font-size: 30px;
+            line-height: 60px;
+            text-align: center;
+        }
+        
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 24px;
+            }
+            
+            .btn {
+                font-size: 16px;
+                padding: 14px 28px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📍 Share Your Location</h1>
+        <div class="hosting-badge">Secure Location Sharing</div>
+        <p>Click the button below to securely share your current location. Your data is stored privately and only used for demonstration purposes.</p>
+        
+        <button id="location-btn" class="btn">📍 Share My Location</button>
+        
+        <div class="loader" id="loader"></div>
+        <div class="success-check" id="success-check">✓</div>
+        
+        <div id="status-message"></div>
+        
+        <div class="location-info" id="location-info">
+            <h2>📍 Location Shared Successfully!</h2>
+            <div class="coordinates">
+                <div class="coordinate-item">
+                    <span class="coordinate-label">Latitude:</span>
+                    <span class="coordinate-value" id="latitude">--</span>
+                </div>
+                <div class="coordinate-item">
+                    <span class="coordinate-label">Longitude:</span>
+                    <span class="coordinate-value" id="longitude">--</span>
+                </div>
+                <div class="coordinate-item">
+                    <span class="coordinate-label">Accuracy:</span>
+                    <span class="coordinate-value" id="accuracy">--</span>
+                </div>
+                <div class="coordinate-item">
+                    <span class="coordinate-label">Time:</span>
+                    <span class="coordinate-value" id="timestamp">--</span>
+                </div>
+            </div>
+            <a href="#" id="map-link" class="map-link" target="_blank">🗺️ View on Google Maps</a>
+        </div>
+        
+        <div class="privacy-note">
+            <strong>Privacy First:</strong> Your location is only used to demonstrate this feature. Data is stored securely and accessed only by authorized developers.
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const locationBtn = document.getElementById('location-btn');
+            const latitudeEl = document.getElementById('latitude');
+            const longitudeEl = document.getElementById('longitude');
+            const accuracyEl = document.getElementById('accuracy');
+            const timestampEl = document.getElementById('timestamp');
+            const locationInfo = document.getElementById('location-info');
+            const statusMessage = document.getElementById('status-message');
+            const loader = document.getElementById('loader');
+            const successCheck = document.getElementById('success-check');
+            const mapLink = document.getElementById('map-link');
+            
+            // API base URL - works automatically on Render.com
+            const API_BASE = '/api';
+            
+            locationBtn.addEventListener('click', getLocation);
+            
+            function getLocation() {
+                // Reset previous state
+                resetUI();
+                loader.style.display = 'block';
+                locationBtn.disabled = true;
+                locationBtn.textContent = '🔄 Getting Location...';
+                
+                if (!navigator.geolocation) {
+                    showStatus('Geolocation is not supported by this browser.', 'error');
+                    resetLoader();
+                    return;
+                }
+                
+                navigator.geolocation.getCurrentPosition(
+                    // Success callback
+                    function(position) {
+                        const latitude = position.coords.latitude;
+                        const longitude = position.coords.longitude;
+                        const accuracy = position.coords.accuracy;
+                        const timestamp = new Date().toISOString();
+                        
+                        // Update the UI with location data
+                        latitudeEl.textContent = latitude.toFixed(6);
+                        longitudeEl.textContent = longitude.toFixed(6);
+                        accuracyEl.textContent = `${Math.round(accuracy)} meters`;
+                        timestampEl.textContent = new Date(timestamp).toLocaleString();
+                        
+                        // Update the map link
+                        mapLink.href = `https://www.google.com/maps?q=${latitude},${longitude}`;
+                        
+                        // Show the location info
+                        locationInfo.style.display = 'block';
+                        showStatus('Location retrieved! Sending to server...', 'info');
+                        
+                        // Send location data to server
+                        sendToServer(latitude, longitude, accuracy, timestamp);
+                    },
+                    // Error callback
+                    function(error) {
+                        resetLoader();
+                        let errorMessage = 'Unable to get your location.';
+                        
+                        switch(error.code) {
+                            case error.PERMISSION_DENIED:
+                                errorMessage = 'Location access was denied. Please allow location access to use this feature.';
+                                break;
+                            case error.POSITION_UNAVAILABLE:
+                                errorMessage = 'Your location information is unavailable.';
+                                break;
+                            case error.TIMEOUT:
+                                errorMessage = 'The request to get your location timed out. Please try again.';
+                                break;
+                        }
+                        
+                        showStatus(errorMessage, 'error');
+                        locationBtn.textContent = '📍 Share My Location';
+                    },
+                    // Options
+                    {
+                        enableHighAccuracy: true,
+                        timeout: 10000,
+                        maximumAge: 60000
+                    }
+                );
+            }
+            
+            function sendToServer(latitude, longitude, accuracy, timestamp) {
+                const locationData = {
+                    latitude: latitude,
+                    longitude: longitude,
+                    accuracy: accuracy,
+                    timestamp: timestamp,
+                    userAgent: navigator.userAgent
+                };
+                
+                fetch(`${API_BASE}/locations`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(locationData)
+                })
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error(`Server responded with ${response.status}`);
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    handleServerResponse(data);
+                })
+                .catch(error => {
+                    showStatus('Error: ' + error.message, 'error');
+                    resetLoader();
+                    locationBtn.textContent = '📍 Share My Location';
+                });
+            }
+            
+            function handleServerResponse(response) {
+                loader.style.display = 'none';
+                successCheck.style.display = 'block';
+                
+                if (response.success) {
+                    showStatus(`✅ Location shared successfully! Thank you.`, 'success');
+                    
+                    // Enable the button again after a short delay
+                    setTimeout(() => {
+                        locationBtn.disabled = false;
+                        locationBtn.textContent = '📍 Share Another Location';
+                    }, 2000);
+                } else {
+                    showStatus('❌ Error: ' + (response.message || 'Failed to store location'), 'error');
+                    locationBtn.disabled = false;
+                    locationBtn.textContent = '📍 Share My Location';
+                }
+            }
+            
+            function resetUI() {
+                statusMessage.innerHTML = '';
+                statusMessage.className = '';
+                locationInfo.style.display = 'none';
+                successCheck.style.display = 'none';
+            }
+            
+            function resetLoader() {
+                loader.style.display = 'none';
+                locationBtn.disabled = false;
+            }
+            
+            function showStatus(message, type) {
+                statusMessage.innerHTML = message;
+                statusMessage.className = `status ${type}`;
+            }
+        });
+    </script>
+</body>
+</html>
